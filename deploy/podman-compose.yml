@@ -1,0 +1,20 @@
+services:
+  agent-sandbox:
+    build:
+      context: ..
+      dockerfile: deploy/Containerfile
+    image: agent-sandbox:local
+    ports:
+      - "8080:8080"
+    environment:
+      AGENT_SANDBOX_BIND: 0.0.0.0:8080
+      RUST_LOG: agent_sandbox=info,tower_http=info
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256

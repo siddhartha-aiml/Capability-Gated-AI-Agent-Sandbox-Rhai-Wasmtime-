@@ -1,0 +1,40 @@
+[package]
+name = "agent-sandbox"
+version = "0.1.0"
+edition = "2024"
+description = "Capability-gated sandbox for untrusted AI-generated Rhai scripts and Wasmtime guests"
+publish = false
+
+[lib]
+name = "agent_sandbox"
+path = "src/lib.rs"
+
+[[bin]]
+name = "agent-sandbox"
+path = "src/main.rs"
+
+[[bin]]
+name = "filter-agent"
+path = "agents/filter_agent.rs"
+
+[[bin]]
+name = "plugin-agent"
+path = "agents/plugin_agent.rs"
+
+[dependencies]
+axum = "0.8.9"
+base64 = "0.23.1"
+rhai = { version = "1.27.0", features = ["sync", "serde", "only_i64", "no_module", "no_custom_syntax"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["full"] }
+tower-http = { version = "0.7.1", features = ["trace", "timeout"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+wasmtime = "51.0.0"
+wasmtime-wasi = "51.0.0"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["full"] }
+wat = "1.263.0"

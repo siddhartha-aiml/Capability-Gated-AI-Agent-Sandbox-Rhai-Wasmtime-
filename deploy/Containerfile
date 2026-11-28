@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1
+
+FROM docker.io/library/rust:1.100-bookworm AS build
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+COPY agents ./agents
+ENV CARGO_BUILD_JOBS=2
+RUN cargo build --release --bin agent-sandbox
+
+FROM docker.io/library/debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/target/release/agent-sandbox /usr/local/bin/agent-sandbox
+USER 65534:65534
+EXPOSE 8080
+ENV AGENT_SANDBOX_BIND=0.0.0.0:8080 \
+    RUST_LOG=info
+ENTRYPOINT ["/usr/local/bin/agent-sandbox"]
